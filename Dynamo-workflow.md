@@ -1,6 +1,7 @@
 ![dynamo_workflow](https://www.dropbox.com/s/njqixg7ojyjo1yp/dynamo_workflow.png?raw=1)
 
 In the following, you can see python snippets that highlight each of the main steps in dynamo. 
+**Note: this workflow will need to be updated (no later than Feb. 23, 2020), you may need to pick up one notebook tutorial from https://github.com/aristoteleo/dynamo-tutorials to get started for now.**
 
 Surely the first step in applying dynamo is to load some datasets of interests. Dynamo uses [AnnData](https://anndata.readthedocs.io/en/latest/) as its 
 container so you can load loom, h5 or h5ad, etc. files that generated from Kallisto + bustool, velocyto, scanpy or even 10x cellranger (because dynamo 
