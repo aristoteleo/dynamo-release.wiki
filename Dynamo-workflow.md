@@ -17,7 +17,7 @@ adata = dyn.read_loom(filename, **param) # (or use read_h5ad, read_NASC_seq to i
 adata = dyn.sample_data.DentateGyrus()  # there are many sample datasets available. You can check our tutorials for other available datasets: https://github.com/aristoteleo/dynamo-tutorials 
 ```
 
-Next you may want to first check the fraction of the spliced, unspliced or new (metabolic labelled) or total mRNAs in your data by `show_fraction`. Then you are ready to run the `recipe_monocle` function that performs preprocessing of the data in a single shot. `recipe_monocle` uses similar strategy from [Monocle 3](https://cole-trapnell-lab.github.io/monocle3/) to normalize all datasets in different layers (the spliced and unspliced or new (metabolic labelled) and total mRNAs or others), followed by feature selection and PCA dimension reduction. You can check the `mean-dispersion` plot to see where do the automatically selected feature genes locate and also the `variance explained plot` to take a glance at the variance explained by top principal components. We also provide another preprocessing recipe (via `receipe_velocyto`) that is based on the seminal [velocyto](http://velocyto.org/) work. 
+Next you may want to first check the fraction of the spliced, unspliced or new (metabolic labelled) or total mRNAs in your data by `show_fraction`. Then you are ready to run the `recipe_monocle` function that performs preprocessing of the data in a single shot. `recipe_monocle` uses similar strategy from [Monocle 3](https://cole-trapnell-lab.github.io/monocle3/) to normalize all datasets in different layers (the spliced and unspliced or new (metabolic labelled) and total mRNAs or others), followed by feature selection and PCA dimension reduction. You can check the `mean-dispersion` plot to see where do the automatically selected feature genes locate and also the `variance explained plot` to take a glance at the variance explained by top principal components. We also provide another preprocessing recipe (via `recipe_velocyto`) that is based on the seminal [velocyto](http://velocyto.org/) work. 
 ```python
 # second step: preprocess
 dyn.pl.show_fraction(adata)
@@ -26,65 +26,59 @@ dyn.pl.feature_genes(adata)
 dyn.pl.variance_explained(adata)
 ```
 
-Next you will want to learn the velocity values for all genes that pass some filters (default it is all the selected feature genes) across cells. 
-The `dyn.tl.dynamics` does all the hard work for you. It automatically checks the data you have and learns the velocity vectors accordingly. For example, 
-if you have scSLAM-seq data (identified by the `new` and `total` or `uu`, `ul`, `su` and `sl` layers, etc.), dynamo will learn the transcription, splicing and degradation 
-rates for each gene. We developed two mode of estimation, either the `steady_state` assumption (from the seminal [RNA velocity](https://www.nature.com/articles/s41586-018-0414-6) work) 
-or the `moment` model (see the full derivation of this [model](https://github.com/aristoteleo/dynamo-notebooks/blob/master/full_derivation.pdf)).  
+Next you will want to learn the velocity values for all genes that pass some filters (default it is all the selected feature genes) across cells. The `dyn.tl.dynamics` does all the hard work for you. It automatically checks the data you have and determine the experimental type automatically, either the conventional scRNA-seq, kinetics, degradation or one-shot single-cell metabolic labelling experiment or the cite-seq or reap-seq co-assay. Then it learns the velocity for each feature gene using either the original deterministic model based on a steady-state assumption from the seminal RNA velocity work or a few new methods (see part of the derivations related to those [models](https://github.com/aristoteleo/dynamo-notebooks/blob/master/full_derivation.pdf) that are based on moment equations which basically considers both mean and uncentered variance of gene expression. The second model requires the calculation of the first and second moment of the expression data that is based on a nearest neighbours graph that is constructed in the reduced PCA space from the spliced or total mRNA expression. To minimize the distortion of expression dynamics, we can also use the mutual nearest neighbours graph that is shared between both the spliced or total mRNA PCA space and the unspliced or new mRNA one. Note that the first moment can be also treated as one local smoothing of the original data for the purpose of denoising and thus is used for estimating velocity vector even applying the first deterministic model. 
+
+`dyn.tl.dynamics` not only learns degradation rates and the velocity vectors of spliced RNA but also other possible kinetics parameters and velocity vectors according to your data automatically. For example, if you have scSLAM-seq data (identified by the `new` and `total` or `uu`, `ul`, `su` and `sl` layers, etc.), `dyn.tl.dynamics` will learn the transcription, splicing and degradation rates for each gene and velocity vector for unspliced, spliced or new or old RNAs, etc. 
+
 ```python
 # third step: learning dynamics
 dyn.tl.dynamics(adata)
 ```
 
-You would like to also use different dimension reduction approaches to reduce your scRNA-seq into low dimensional embedding. By default, we use the novel 
-[trimap](https://github.com/eamid/trimap) dimension reduction method, which uses triplet constraints to form a low-dimensional embedding of a set of points. 
-`trimap` is arguably more scalable and better at preserving the global structure of the data than `UMAP`. Note that we also generalized diffusion map so we can 
-performing dimension reduction via diffusion while also considering drift. A class of structural learning based dimension reduction methods from us will also 
-be supported shortly.   
+You would like to also use different dimension reduction approaches to reduce your scRNA-seq into low dimensional embedding. By default, we use the popular [umap](https://github.com/lmcinnes/umap) algorithm but also supports other methods, for example the novel [trimap](https://github.com/eamid/trimap) dimension reduction method, which uses triplet constraints to form a low-dimensional embedding of a set of points which may be potentially more scalable and better at preserving the global structure of the data than `UMAP`. Note that we also generalized diffusion map so we can perform dimension reduction via diffusion while also considering drift. A class of structural learning-based dimension reduction methods developed by us (for example, probabilistic graph learning or PSL) will also be supported shortly.   
 ```python
 # fourth step: reduce dimension 
-dyn.tl.reduceDimension(adata, velocity_key='velocity_S',reduction_method='trimap')
+dyn.tl.reduceDimension(adata)
 ```
 
-You love to see the velocity vector on low dimensional embedding. To get there, you want to first apply our improved transition matrix reconstruction method. In
-contrast to the "correlation kernel" from [velocyto](https://github.com/velocyto-team/velocyto.py) or [scVelo](https://github.com/theislab/scvelo), dynamo is powered 
-by the [Itô kernel](https://twitter.com/Xiaojie_Qiu/status/1188875696178753537) that not only considers the correlation between the vector from any cell to its nearest 
-neighbors and its velocity vector but also the corresponding distances. We expect this new kernel will enable us to visualize more intricate vector flow or steady states 
-in low dimension. We also expect it will improve the calculation of the stationary distribution or source states of sampled cells. 
+You love to see the velocity vector on low dimensional embedding. To get there, you want to first apply our improved transition matrix reconstruction method. In contrast to the "correlation kernel" from the excellent 
+[velocyto](https://github.com/velocyto-team/velocyto.py) and [scVelo](https://github.com/theislab/scvelo) packages, dynamo is powered by the [Itô kernel](https://twitter.com/Xiaojie_Qiu/status/1188875696178753537) that not only considers the correlation between the vector from any cell to its nearest neighbours and its velocity vector but also the corresponding distances. We expect this new kernel will enable us to visualize more intricate vector flow or steady states in low dimension. We also expect it will improve the calculation of the stationary distribution or source states of sampled cells. 
 ```python
 # fifth step: project velocity 
-dyn.tl.cell_velocities(adata, vkey='pca', basis='trimap', method='analytical')
+dyn.tl.cell_velocities(adata)
 ```
 
-At this stage, you may already cannot wait to see how does the velocity vector looks like in low dimension space. Similar to velocyto and scvelo, we provide three plotting utilities 
-that visualize the cell-wise velocity vector, velocity vector on a grid or the stream line plot that integrates along grid velocity vectors via fourth-order Runger-Kutta algorithm. 
+At this stage, you may already cannot wait to see how does the velocity vector looks like in low dimension space. Similar to velocyto and scvelo, we provide three plotting utilities that visualize the cell-wise velocity vector, velocity vector on a grid or the streamline plot that integrates along grid velocity vectors via fourth-order Runger-Kutta algorithm. In addition, we also provide a fourth method to visualize the structure of vector field, line integral convolution method or LIC (Cabral and Leedom 1993). LIC is an intuitive way to visualize vector field topography, which works by adding random black-and-white paint sources on the vector field and letting the flowing particle on the vector field picking up some texture to ensure the same streamline having similar intensity.
 
 ```python
 # sixth step: visualize vector field
-basis='trimap'
-gene_list = ['Rgs20', 'Eya1']
-dyn.pl.cell_wise_velocity(adata, genes=gene_list, basis=basis, n_columns=3) 
-dyn.pl.grid_velocity(adata, genes=gene_list, basis=basis, n_columns=2, figsize=[8, 8], method='Gaussian')  
-dyn.pl.grid_velocity(adata, genes=gene_list,  basis=basis, n_columns=1, figsize=[8, 8], color=['ClusterName'], method='Gaussian')  
-dyn.pl.stremline_plot(adata, genes=gene_list, n_columns=2, figsize=[8, 8], density=3, method='Gaussian') 
+color_list = ['Rgs20', 'Eya1', 'ClusterName'] # can include either gene, columns in the adata.obs attribute
+dyn.pl.cell_wise_velocity(adata, color=gene_list, basis=basis, ncols=3) 
+# if you want to see cell wise quiver more clearly, try increase the figure size and quiver size and length, via figsize, quiver_size, quiver_length. 
+dyn.pl.grid_velocity(adata, color=gene_list, basis=basis, ncols=3, figsize=[8, 8])  
+dyn.pl.stremline_plot(adata, color=gene_list, ncols=3, figsize=[8, 8], density=3) 
 ```
-Obviously we don't want to stop here. Let us move to the real exciting part of dynamo in the next section to learn the velocity vector in the full transcriptomic space and to map the potential 
-landscape. 
+
+Obviously we don't want to stop here. Let us move to the really exciting part of dynamo in the next section to learn the velocity vector in the full transcriptomic space and to map the potential landscape. 
 
 Dynamo aspires to learn a vector field function in the transcriptomic space. With the learnt vector field, you can then predict the cell fate in high dimension over arbitrary time scale 
 from arbitrary initial cell states. You can experiment it via the dyn.tl.VectorField or dyn.tl.fate function. 
 ```python
 # seventh step: learn vector field
 dyn.tl.VectorField(adata) 
-dyn.pl.grid_velocity(adata, genes=gene_list, basis=basis, n_columns=2, figsize=[8, 8], method='SparseVFC')  
-dyn.pl.grid_velocity(adata, genes=gene_list,  basis=basis, n_columns=1, figsize=[8, 8], color=['ClusterName'], method='SparseVFC')  
-dyn.pl.stremline_plot(adata, genes=gene_list, n_columns=2, figsize=[8, 8], density=3, method='SparseVFC') 
+dyn.pl.grid_velocity(adata, color=gene_list, basis=basis, ncols=3, method='SparseVFC')  
+dyn.pl.grid_velocity(adata, color=gene_list, basis=basis, ncols=3, method='SparseVFC')  
+dyn.pl.stremline_plot(adata, color=gene_list, basis=basis, ncols=3, method='SparseVFC') 
 dyn.pl.line_integral_conv(adata)
-dyn.tl.Fate(adata)
 ```
 
-Potential landscape is an intuitive concept that is widely used in various disciplines. It provides a global description of cell state stability. Once we learnt vector field, dynamo allows you 
-to map the potential landscape and the least action paths that convert from any cell types (states) to any other cell types (states) with the highest probability. You can experiment it via the `dyn.tl.Potential` and 
+Since we learn the vector function of the data, we can then characterize the topology of the full vector field space. For example, we are able to identify the [fixed points](https://en.wikipedia.org/wiki/Stability_theory) (attractor/saddles, etc.) which may corresponds to terminal cell types or progenitors, [nullcline](https://en.wikipedia.org/wiki/Nullcline), [separatrices](https://en.wikipedia.org/wiki/Separatrix_(mathematics)) of a recovered dynamic system, which may formally defines the dynamical behaviour or the boundary of cell types in single resolution. To better visualize the topography of the learnt vector field, we provide the `dyn.pl.topography` function to visualize the structure of the 2D vector fields.
+```
+dyn.tl.topography(adata, dims=[0, 1])
+dyn.pl.topography(adata)
+```
+
+Potential landscape is an intuitive concept that is widely used in various disciplines. It provides a global description of cell state stability. Once we learnt vector field, dynamo allows you to map the potential landscape (which is mathematically related to our favourite [Waddington landscape model](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0049271)) and the least action paths that convert from any cell types (states) to any other cell types (states) with the highest probability. You can experiment it via the `dyn.tl.Potential` and 
 the `dyn.tl.action` function. 
 ```python
 # eigth step: map potential landscape
