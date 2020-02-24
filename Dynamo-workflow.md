@@ -10,7 +10,7 @@ from the [NASC-seq pipeline](https://github.com/sandberg-lab/NASC-seq) that appl
 # first step: Load data 
 import dynamo as dyn 
 # set matplotlib's rcParams. this setting tries to emulate ggplot style. 
-dyn.configuration.set_figure_params('dynamo')  
+dyn.configuration.set_figure_params('dynamo', background='black') # when background set to black, it produces cool figure that is good for presentation. set background='white' if you are producing figures for publication.   
 # you can read your own data via read_loom, read_h5ad or read_h5
 adata = dyn.read_loom(filename, **param) # (or use read_h5ad, read_NASC_seq to integrate with scanpy work flow, load result generated from NASC-seq pipeline, etc.)
 # here let us play with Dentate Gyrus example dataset (27, 998 genes and 18, 213 cells)
