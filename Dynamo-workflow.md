@@ -1,11 +1,8 @@
 ![dynamo_workflow](https://www.dropbox.com/s/njqixg7ojyjo1yp/dynamo_workflow.png?raw=1)
 
 In the following, you can see python snippets that highlight each of the main steps in dynamo. 
-**Note: this workflow will need to be updated (no later than Feb. 23, 2020), you may need to pick up one notebook tutorial from https://github.com/aristoteleo/dynamo-tutorials to get started for now.**
 
-Surely the first step in applying dynamo is to load some datasets of interests. Dynamo uses [AnnData](https://anndata.readthedocs.io/en/latest/) as its 
-container so you can load loom, h5 or h5ad, etc. files that generated from Kallisto + bustool, velocyto, scanpy or even 10x cellranger (because dynamo 
-can be reduced as a regular scRNA-seq analysis toolkit) via `read_loom`, `read_h5`, `read_h5ad`. Dynamo also provides a function (`read_NASC_seq`) to load output files 
+Surely the first step in applying dynamo is to load some datasets of interests. Dynamo uses [AnnData](https://anndata.readthedocs.io/en/latest/) as its container so you can load loom, h5 or h5ad, etc. files that generated from [Kallisto + bustool](https://www.kallistobus.tools/tutorials) or [kb-python](https://github.com/pachterlab/kb_python), [loompy](http://linnarssonlab.org/loompy/kallisto/index.html), [velocyto](http://velocyto.org/), [scanpy](https://github.com/theislab/scanpy) or even [10x cellranger](https://support.10xgenomics.com/single-cell-gene-expression/software/pipelines/latest/what-is-cell-ranger) (because dynamo can be reduced as a regular scRNA-seq analysis toolkit) via `read_loom`, `read_h5`, `read_h5ad`. Dynamo also provides a function (`read_NASC_seq`) to load output files 
 from the [NASC-seq pipeline](https://github.com/sandberg-lab/NASC-seq) that applied to single cell based SLAM-seq experiments. If you want to learn 
 protein velocity, you should then attach the protein abundance data to the `.obsm` attribute of the `AnnData` object via the `protein` key. 
 
