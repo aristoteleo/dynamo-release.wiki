@@ -4,7 +4,7 @@ In the following, you can see python snippets that highlight each of the main st
 
 Surely the first step in applying dynamo is to load some datasets of interests. Dynamo uses [AnnData](https://anndata.readthedocs.io/en/latest/) as its container so you can load loom, h5 or h5ad, etc. files that generated from [Kallisto + bustool](https://www.kallistobus.tools/tutorials) or [kb-python](https://github.com/pachterlab/kb_python), [loompy](http://linnarssonlab.org/loompy/kallisto/index.html), [velocyto](http://velocyto.org/), [scanpy](https://github.com/theislab/scanpy) or even [10x cellranger](https://support.10xgenomics.com/single-cell-gene-expression/software/pipelines/latest/what-is-cell-ranger) (because dynamo can be reduced as a regular scRNA-seq analysis toolkit) via `read_loom`, `read_h5`, `read_h5ad`. Dynamo also provides a function (`read_NASC_seq`) to load output files 
 from the [NASC-seq pipeline](https://github.com/sandberg-lab/NASC-seq) that applied to single cell based [SLAM-seq](https://www.ncbi.nlm.nih.gov/pubmed/31292545)/[NASC-seq](https://www.nature.com/articles/s41467-019-11028-9)/[Sci-fate](https://www.biorxiv.org/content/10.1101/666081v1)/[scNT-seq](https://www.biorxiv.org/content/10.1101/2019.12.19.882050v2) experiments. If you want to learn 
-protein velocity, you should then attach the protein abundance data to the `.obsm` attribute of the `AnnData` object via the `protein` key. 
+[protein velocity](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-020-1945-3#Abs1), you should then attach the protein abundance data to the `.obsm` attribute of the `AnnData` object via the `protein` key. 
 
 ```python
 # first step: Load data 
