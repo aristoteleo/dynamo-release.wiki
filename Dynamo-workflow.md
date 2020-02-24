@@ -14,20 +14,15 @@ dyn.configuration.set_figure_params('dynamo')
 # you can read your own data via read_loom, read_h5ad or read_h5
 adata = dyn.read_loom(filename, **param) # (or use read_h5ad, read_NASC_seq to integrate with scanpy work flow, load result generated from NASC-seq pipeline, etc.)
 # here let us play with Dentate Gyrus example dataset (27, 998 genes and 18, 213 cells)
-adata = dyn.sample_data.DentateGyrus()  # there are many sample datasets available. 
+adata = dyn.sample_data.DentateGyrus()  # there are many sample datasets available. You can check our tutorials for other available datasets: https://github.com/aristoteleo/dynamo-tutorials 
 ```
 
-Next you may want to first check the fraction of the spliced, unspliced or new (metabolic labeled) or total mRNAs in your 
-data by `show_fraction`. Then you are ready to run the `recipe_monocle` function that performs preprocessing of the data in a single 
-shot. `recipe_monocle` uses similar strategy from [Monocle 3](https://cole-trapnell-lab.github.io/monocle3/) to normalize all 
-datasets in different layers (the spliced and unspliced or new (metabolic labeled) and total mRNAs or others). You can check the `mean-dispersion` 
-plot to see where do the automatically selected feature genes locate and also the `variance explained plot` to take a glance 
-at the variance explained by principal components. 
+Next you may want to first check the fraction of the spliced, unspliced or new (metabolic labelled) or total mRNAs in your data by `show_fraction`. Then you are ready to run the `recipe_monocle` function that performs preprocessing of the data in a single shot. `recipe_monocle` uses similar strategy from [Monocle 3](https://cole-trapnell-lab.github.io/monocle3/) to normalize all datasets in different layers (the spliced and unspliced or new (metabolic labelled) and total mRNAs or others), followed by feature selection and PCA dimension reduction. You can check the `mean-dispersion` plot to see where do the automatically selected feature genes locate and also the `variance explained plot` to take a glance at the variance explained by top principal components. We also provide another preprocessing recipe (via `receipe_velocyto`) that is based on the seminal [velocyto](http://velocyto.org/) work. 
 ```python
 # second step: preprocess
 dyn.pl.show_fraction(adata)
-dyn.pp.recipe_monocle(adata, n_top_genes=3000)
-dyn.pl.featureGenes(adata)
+dyn.pp.recipe_monocle(adata)
+dyn.pl.feature_genes(adata)
 dyn.pl.variance_explained(adata)
 ```
 
