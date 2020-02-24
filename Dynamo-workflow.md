@@ -72,13 +72,13 @@ dyn.pl.stremline_plot(adata, color=gene_list, ncols=3, method='SparseVFC')
 dyn.pl.line_integral_conv(adata)
 ```
 
-Since we learn the vector function of the data, we can then characterize the topology of the full vector field space. For example, we are able to identify the [fixed points](https://en.wikipedia.org/wiki/Stability_theory) (attractor/saddles, etc.) which may corresponds to terminal cell types or progenitors, [nullcline](https://en.wikipedia.org/wiki/Nullcline), [separatrices](https://en.wikipedia.org/wiki/Separatrix_(mathematics)) of a recovered dynamic system, which may formally defines the dynamical behaviour or the boundary of cell types in single resolution. To better visualize the topography of the learnt vector field, we provide the `dyn.pl.topography` function to visualize the structure of the 2D vector fields.
+Since we learn the vector function of the data, we can then characterize the topology of the full vector field space. For example, we are able to identify the [fixed points](https://en.wikipedia.org/wiki/Stability_theory) (attractor/saddles, etc.) which may corresponds to terminal cell types or progenitors, [nullcline](https://en.wikipedia.org/wiki/Nullcline), [separatrices](https://en.wikipedia.org/wiki/Separatrix_(mathematics)) of a recovered dynamic system, which may formally define the dynamical behaviour or the boundary of cell types in gene expression space. To better visualize the topography of the learnt vector field, we provide the `dyn.pl.topography` function to visualize the structure of the 2D vector fields.
 ```
 dyn.tl.topography(adata, dims=[0, 1])
 dyn.pl.topography(adata)
 ```
 
-Potential landscape is an intuitive concept that is widely used in various disciplines. It provides a global description of cell state stability. Once we learnt vector field, dynamo allows you to map the potential landscape (which is mathematically related to our favourite [Waddington landscape model](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0049271)) and the least action paths that convert from any cell types (states) to any other cell types (states) with the highest probability. You can experiment it via the `dyn.tl.Potential` and 
+[Potential landscape](https://europepmc.org/article/pmc/pmc3165055) is an intuitive concept that is widely used in various disciplines. It provides a global description of cell state stability. Once we learnt vector field, dynamo allows you to map the potential landscape (which is mathematically related to our favourite [Waddington landscape model](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0049271)) and the least action paths that convert from any cell types (states) to any other cell types (states) with the highest probability. You can experiment it via the `dyn.tl.Potential` and 
 the `dyn.tl.action` function. 
 ```python
 # eigth step: map potential landscape
@@ -88,17 +88,19 @@ dyn.pl.Potential(adata)
 
 ## Installation
 
-Note that this is our first alpha version of **Dynamo** (as of July 9th, 2019). Dynamo is still under active development. Stable version of Dynamo will be released when it is ready. Until then, please use **Dynamo** with caution. We welcome any bugs reports (via GitHub issue reporter) and especially code contribution  (via GitHub pull requests) of **Dynamo** from users to make it an accessible, useful and extendable tool. For discussion about different usage cases, comments or suggestions related to our manuscript and questions regarding the underlying mathematical formulation of dynamo, we provided a google group [goolge group](https://groups.google.com/forum/#!forum/dynamo-user/). Dynamo developers can be reached by <xqiu.sc@gmail.com>. To install the newest version of dynamo, you can git clone our repo and then use:
+Note that this is our first alpha version of **Dynamo** (as of July 9th, 2019). Dynamo is still under active development. Stable version of Dynamo will be released when it is ready. Until then, please use **Dynamo** with caution. We welcome any bugs reports (via GitHub issue reporter) and especially code contribution  (via GitHub pull requests) of **Dynamo** from users to make it an accessible, useful and extendable tool. For discussion about different usage cases, comments or suggestions related to our manuscript and questions regarding the underlying mathematical formulation of dynamo, we provided a google group [goolge group](https://groups.google.com/forum/#!forum/dynamo-user/). Dynamo developers can be reached by <xqiu.sc@gmail.com>. 
+
+Dynamo requires `python > 3.6`. To install the newest version of dynamo, you can git clone our repo and then use:
 
 ```sh
-git clone git@github.com:aristoteleo/dynamo-release.git
+git clone https://github.com/aristoteleo/dynamo-release.git
 pip install dynamo-release/ --user 
 ```
 Note that `--user` flag is used to install the package to your home directory instead, in cases you don't have the root privilege. 
 
 Alternatively, You can install **Dynamo** when you are in the dyname-release folder
 ```sh
-git clone git@github.com:aristoteleo/dynamo-release.git
+git clone https://github.com/aristoteleo/dynamo-release.git
 cd dynamo-release/ 
 python setup.py install --user 
 ```
@@ -107,7 +109,7 @@ from source, using the following script:
 ```sh
 pip install git+https://github.com:aristoteleo/dynamo-release
 ```
-
+In order to ensure dynamo run properly, you need to ensure your python environment satisfies dynamo's [dependencies](https://github.com/aristoteleo/dynamo-release/blob/master/setup.py). Especially, `numpy` and `pands` are to be `numpy>=1.18.1`, `pandas>=0.25.1`. 
 ## Citation
 
 Xiaojie Qiu, Yan Zhang, Dian Yang, Shayan Hosseinzadeh, Li Wang, Ruoshi Yuan, Song Xu, Yian Ma, Joseph Replogle, Spyros Darmanis, Jianhua Xing, Jonathan S Weissman (2019): Mapping Vector Field of Single Cells. BioRxiv
@@ -115,6 +117,6 @@ Xiaojie Qiu, Yan Zhang, Dian Yang, Shayan Hosseinzadeh, Li Wang, Ruoshi Yuan, So
 biorxiv link: https://www.biorxiv.org/content/10.1101/696724v1
 
 ## Theory behind dynamo
-For the vector field reconstruction and potential landscape mapping, please refer to our preprint. We also released the complete derivation of the matrix form of the moment generation functions for parameter estimation in full_derivation.pdf file in the dynamo-notebook [GitHub repo](https://github.com/aristoteleo/dynamo-notebooks).
+For the vector field reconstruction and potential landscape mapping, please refer to our preprint. We also released the derivation of the matrix form of the moment generating functions for parameter estimation in full_derivation.pdf file in the dynamo-notebook [GitHub repo](https://github.com/aristoteleo/dynamo-notebooks).
 
-The dynamo-notebook repo also provides tutorials on how to use dynamo for reconstructing vector field, calculating least action path and potential of cell states.  
+The [dynamo-notebook](https://github.com/aristoteleo/dynamo-notebooks) repo also provides (outdated) tutorials on how to use dynamo for reconstructing vector field, calculating least action path and potential of cell states. The [dynamo-tutorials](https://github.com/aristoteleo/dynamo-tutorials) repo provides various tutorials that are based on latest dynamo package. 
