@@ -58,6 +58,18 @@ dyn.pl.cell_wise_velocity(adata, color=gene_list, basis=basis, ncols=3)
 dyn.pl.grid_velocity(adata, color=gene_list, basis=basis, ncols=3, figsize=[8, 8])  
 dyn.pl.streamline_plot(adata, color=gene_list, ncols=3, figsize=[8, 8], density=3) 
 ```
+It is often important to check velocity of a few marker genes and compare it with the gene expression to make sure whether the learnt velocity makes sense. We provide the `dyn.pl.phase_portrait` function can show the famous `spliced-unspliced` (or `total-new`, etc.) phase portrait, along with the velocity and gene expression for genes of interests. 
+
+```
+genes = adata.var.index[adata.var.use_for_velocity][:3]
+dyn.pl.phase_portraits(adata, genes=genes, ncols=3, figsize=(3, 3)) 
+``` 
+
+Note that you may find your favourite genes doesn't pass the gene filtering and thus don't have velocity in dynamo. To get the velocity for those genes anyway, you can actually run the following to calculate velocity for all genes, albeit it may take significantly more time and those velocity genes won't be used for downstream 2D velocity vector field embedding. 
+
+```
+dyn.tl.dynamics(adata, filter_gene_mode='no')
+```
 
 Obviously we don't want to stop here. Let us move to the really exciting part of dynamo in the next section to learn the velocity vector in the full transcriptomic space and to map the potential landscape. 
 
