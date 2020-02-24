@@ -66,9 +66,9 @@ from arbitrary initial cell states. You can experiment it via the dyn.tl.VectorF
 ```python
 # seventh step: learn vector field
 dyn.tl.VectorField(adata) 
-dyn.pl.grid_velocity(adata, color=gene_list, basis=basis, ncols=3, method='SparseVFC')  
-dyn.pl.grid_velocity(adata, color=gene_list, basis=basis, ncols=3, method='SparseVFC')  
-dyn.pl.stremline_plot(adata, color=gene_list, basis=basis, ncols=3, method='SparseVFC') 
+dyn.pl.grid_velocity(adata, color=gene_list, ncols=3, method='SparseVFC')  
+dyn.pl.grid_velocity(adata, color=gene_list, ncols=3, method='SparseVFC')  
+dyn.pl.stremline_plot(adata, color=gene_list, ncols=3, method='SparseVFC') 
 dyn.pl.line_integral_conv(adata)
 ```
 
