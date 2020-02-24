@@ -1,4 +1,4 @@
-![dynamo_workflow](https://www.jianguoyun.com/c/tblv2/jHqXHnPfI4jB1qigswgFWOdP1c1hOBWh5lsIqkPuo7pi4EXOchhKaRwsWK-pkWBG-Szdse9d/OL6H12pJhau0RwVbJwOsbA/l)
+![dynamo_workflow](https://raw.githubusercontent.com/Xiaojieqiu/jungle/master/dynamo_workflow.png)
 
 In the following, you can see python snippets that highlight each of the main steps in dynamo. 
 
