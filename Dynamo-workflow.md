@@ -1,5 +1,4 @@
-# Please go to our readthedocs webpage for more updated information: https://dynamo-release.readthedocs.io/en/latest/
-
+# Please go to our readthedocs webpage for more updated information: https://dynamo-release.readthedocs.io/en/latest/ten_minutes_to_dynamo.html
 
 
 
