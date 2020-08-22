@@ -1,6 +1,6 @@
-# Please go to our readthedocs webpage for more updated information: 
+# Please go to our readthedocs webpage for more updated information: https://dynamo-release.readthedocs.io/en/latest/
 
-https://dynamo-release.readthedocs.io/en/latest/
+
 
 
 ![dynamo_workflow](https://raw.githubusercontent.com/Xiaojieqiu/jungle/master/dynamo_workflow.png)
