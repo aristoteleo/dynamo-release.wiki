@@ -1,3 +1,8 @@
+# Please go to our readthedocs webpage for more updated information: 
+
+https://dynamo-release.readthedocs.io/en/latest/
+
+
 ![dynamo_workflow](https://raw.githubusercontent.com/Xiaojieqiu/jungle/master/dynamo_workflow.png)
 
 In the following, you can see python snippets that highlight each of the main steps in dynamo. 
